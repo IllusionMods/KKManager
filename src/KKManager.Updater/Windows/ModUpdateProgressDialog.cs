@@ -251,6 +251,9 @@ namespace KKManager.Updater.Windows
                 if (updateTasks == null)
                     throw new OperationCanceledException();
 
+                foreach (var skippedTorrentFile in updateTasks.SelectMany(x => x.Items).Where(x => x.Skipped).Select(x => x.RemoteFile).OfType<TorrentUpdater.TorrentFileInfo>())
+                    await skippedTorrentFile.SetDoNotDownload();
+
                 #endregion
 
                 await TorrentUpdater.Start();

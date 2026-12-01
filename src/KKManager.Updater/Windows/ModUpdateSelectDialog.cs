@@ -33,6 +33,8 @@ namespace KKManager.Updater.Windows
             };
 
             objectListView2.EmptyListMsg = Resources.ModUpdateSelect_SelectTaskToView;
+            objectListView2.CheckBoxes = true;
+            objectListView2.ItemChecked += objectListView2_ItemChecked;
             objectListView2.FormatRow += ObjectListView2_FormatRow;
             olvColumnFileName.AspectName = "FileName";
             olvColumnFileDate.AspectGetter = rowObject =>
@@ -117,8 +119,14 @@ namespace KKManager.Updater.Windows
 
         private void SelectAll(object sender, EventArgs e)
         {
+            foreach (var item in _updateTasks.SelectMany(x => x.Items))
+                item.Skipped = false;
+
             objectListView1.UncheckAll();
             objectListView1.CheckObjects(_updateTasks.Where(x => !x.UpToDate));
+
+            if (objectListView1.SelectedObject is UpdateTask selection)
+                ShowTaskFiles(selection);
         }
 
         private void SelectNone(object sender, EventArgs e)
@@ -135,8 +143,7 @@ namespace KKManager.Updater.Windows
         {
             if (objectListView1.SelectedObject is UpdateTask selection)
             {
-                var listItems = UpdateItemListData.ToListItems(selection.Items);
-                objectListView2.SetObjects(listItems);
+                ShowTaskFiles(selection);
             }
             else
             {
@@ -145,6 +152,24 @@ namespace KKManager.Updater.Windows
 
             if (objectListView2.GetItemCount() > 0)
                 objectListView2.AutoResizeColumns();
+        }
+
+        private void ShowTaskFiles(UpdateTask task)
+        {
+            var listItems = UpdateItemListData.ToListItems(task.Items);
+            objectListView2.SetObjects(listItems);
+            objectListView2.CheckObjects(listItems.Where(x => x.Items.Any(i => !i.Skipped)).ToList());
+        }
+
+        private void objectListView2_ItemChecked(object sender, ItemCheckedEventArgs e)
+        {
+            if (objectListView2.GetModelObject(e.Item.Index) is UpdateItemListData data)
+            {
+                foreach (var item in data.Items)
+                    item.Skipped = !e.Item.Checked;
+
+                UpdateDownloadSizeLabel();
+            }
         }
 
         private void UpdateDownloadSizeLabel()
@@ -200,6 +225,7 @@ namespace KKManager.Updater.Windows
                 if (items == null) throw new ArgumentNullException(nameof(items));
                 if (items.Count == 0) throw new ArgumentException(@"Value cannot be an empty collection.", nameof(items));
 
+                Items = items.ToList();
                 Size = items.Select(x => x.GetDownloadSize()).OrderByDescending(x => x).First();
                 IsNew = items.All(x => x.TargetPath?.Exists != true);
 
@@ -211,6 +237,7 @@ namespace KKManager.Updater.Windows
                 IsDeleted = remote == null;
             }
 
+            public List<UpdateItem> Items { get; }
             public string FileName { get; }
             public DateTime? Modified { get; }
             public FileSize Size { get; }

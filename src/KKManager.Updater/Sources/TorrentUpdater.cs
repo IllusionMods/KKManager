@@ -311,6 +311,8 @@ namespace KKManager.Updater.Sources
                 throw new NotSupportedException();
             }
 
+            public Task SetDoNotDownload() => _torrent.SetFilePriorityAsync(_info, Priority.DoNotDownload);
+
             public async Task Download(FileInfo downloadTarget, Progress<double> progressCallback, CancellationToken cancellationToken)
             {
                 // this is buggy await _torrent.MoveFileAsync(_info, downloadTarget.FullName).ConfigureAwait(false);

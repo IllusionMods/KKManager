@@ -188,6 +188,7 @@ namespace KKManager.Updater.Data
         public FileInfo TargetPath { get; }
         public IRemoteItem RemoteFile { get; }
         public bool UpToDate { get; }
+        public bool Skipped { get; set; }
         public CustomMoveTo CustomMoveResult { get; }
 
         public FileSize GetDownloadSize()

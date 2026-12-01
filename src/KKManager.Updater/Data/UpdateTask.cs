@@ -18,7 +18,7 @@ namespace KKManager.Updater.Data
         public string TaskName { get; }
         public bool EnableByDefault => Info.IsEnabledByDefault();
 
-        public FileSize TotalUpdateSize => FileSize.FromBytes(Items.Where(x => !x.UpToDate && x.RemoteFile != null).Sum(x => x.RemoteFile.ItemSize));
+        public FileSize TotalUpdateSize => FileSize.FromBytes(Items.Where(x => !x.UpToDate && !x.Skipped && x.RemoteFile != null).Sum(x => x.RemoteFile.ItemSize));
 
         public bool UpToDate => Items.Count == 0;
         public DateTime? ModifiedTime { get; }
@@ -32,7 +32,7 @@ namespace KKManager.Updater.Data
             string NormalizePath(UpdateItem x) => PathTools.NormalizePath(x.TargetPath.FullName).Replace('/', '\\').ToLowerInvariant();
 
             // Add all items from the primary source
-            var results = Items.ToDictionary(NormalizePath, item => new List<Tuple<UpdateInfo, UpdateItem>> { new Tuple<UpdateInfo, UpdateItem>(Info, item) });
+            var results = Items.Where(x => !x.Skipped).ToDictionary(NormalizePath, item => new List<Tuple<UpdateInfo, UpdateItem>> { new Tuple<UpdateInfo, UpdateItem>(Info, item) });
 
             // Find identical versions of items available at other sources
             foreach (var alternativeSource in AlternativeSources)
