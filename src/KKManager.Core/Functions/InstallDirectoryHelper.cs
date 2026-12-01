@@ -215,8 +215,13 @@ namespace KKManager.Functions
                 }
             }
 
-            // Filter to only valid game directories and remove duplicates
-            return allPaths.Distinct(StringComparer.OrdinalIgnoreCase).Where(IsValidGamePath).ToList();
+            // Filter to only valid game directories and remove duplicates (normalized to ignore trailing slashes)
+            return allPaths
+                .Select(x => x.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Where(IsValidGamePath)
+                .OrderBy(x => x.ToLowerInvariant())
+                .ToList();
         }
 
         public static string GetFancyGameName(this GameType gameType)
