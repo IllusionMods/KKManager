@@ -68,13 +68,16 @@ namespace KKManager.Windows
 
                 foreach (var modGroup in mods.GroupBy(x => x.Guid))
                 {
-                    //todo don't prioritize mods inside the modpacks?
+                    // Keep the same mod that Sideloader would load
                     var orderedMods = modGroup.All(x => !string.IsNullOrWhiteSpace(x.Version))
-                        ? modGroup.OrderByDescending(x => x.Location.FullName.ToLower().Contains("mods\\sideloader modpack")).ThenByDescending(x => x.Version, new SideloaderVersionComparer())
-                        : modGroup.OrderByDescending(x => x.Location.FullName.ToLower().Contains("mods\\sideloader modpack")).ThenByDescending(x => x.Location.LastWriteTimeUtc);
+                        ? modGroup.OrderByDescending(x => x.Version, new SideloaderVersionComparer())
+                        : modGroup.OrderByDescending(x => x.Location.LastWriteTimeUtc);
 
-                    // Prefer .zipmod extension and then longer paths (so the mod has either longer name or is arranged in a subdirectory)
-                    orderedMods = orderedMods.ThenByDescending(x => FileHasZipmodExtension(x.FileName)).ThenByDescending(x => x.Location.FullName.Length);
+                    // If the mods are equally new, prefer mods inside the modpacks so that they don't have to be downloaded again,
+                    // then .zipmod extension and then longer paths (so the mod has either longer name or is arranged in a subdirectory)
+                    orderedMods = orderedMods.ThenByDescending(x => x.Location.FullName.ToLower().Contains("mods\\sideloader modpack"))
+                        .ThenByDescending(x => FileHasZipmodExtension(x.FileName))
+                        .ThenByDescending(x => x.Location.FullName.Length);
 
                     var orederedModsList = orderedMods.ToList();
                     foreach (var oldMod in orederedModsList.Skip(1))

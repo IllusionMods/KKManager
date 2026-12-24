@@ -8,6 +8,9 @@
 		<ProjectReference Include="..\KKManager.Core\KKManager.Core.csproj" />
 	</ItemGroup>
 	<ItemGroup>
+		<Reference Include="System.IO.Compression" />
+	</ItemGroup>
+	<ItemGroup>
 		<PackageReference Include="MSTest.TestAdapter" Version="4.2.3" />
 		<PackageReference Include="NuGet.Frameworks" Version="7.6.0" />
 	</ItemGroup>
